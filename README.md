@@ -1,0 +1,69 @@
+# Emberline Waterbomber
+
+A complete flight game about the one job no ring-runner does: **scoop water
+from the lake, climb, and bomb wildfires before they reach the villages.**
+
+You pilot a bright yellow-red twin-prop waterbomber over a volcanic island
+archipelago at golden hour — crater volcano, pine hills, a scoop lake, three
+villages, and a runway that is your only fuel and repair stop.
+
+## The mechanic
+
+The loop is the game, and it is all on the HUD:
+
+1. **Scoop** — skim the lake (or the sea) low, level and at planing speed.
+   The WATER TANK gauge fills, spray boils off the hull, drag bites. Climb
+   away too late and you stall; too early and you drop half a tank.
+2. **Climb and line up** — bank turns bleed speed, pitch trades speed for
+   height, and the wind arrow shows the gusts that shove both your plane
+   and your falling water sideways. Smoke columns lean with the same wind.
+3. **Drop** — SPACE opens the belly gates. A fat blue arc falls, steam
+   bursts where it lands, the FIRE % counter drops. Aim upwind.
+4. **Decide** — fires grow and creep toward the villages while you shuttle.
+   Fuel burns, heat cooks the hull on low passes through the column, and
+   landing on the runway refuels and repairs you — but the fires keep
+   walking while you are on the ground.
+
+Stall too slow and the nose drops. Overspeed and the airframe shakes.
+Terrain, hard ditchings and heat damage all end the sortie.
+
+## Missions
+
+1. **Lake Fires** (golden hour) — two brush fires north of the lake,
+   Emberford downwind. Learn the scoop.
+2. **Village Defence** (dusk) — three fires walking on Kala Bay, stronger
+   gusts. Aim upwind or waste the tank.
+3. **Volcano Ridge Night Drop** (night) — four fires above Ridge Town,
+   runway lights behind you, firelight ahead.
+
+Win by dousing every fire and landing on the runway. Grade S–D from time,
+hull, fuel and wasted drops.
+
+## Controls
+
+- **Arrows / WASD** — pitch and bank (mouse drag also steers)
+- **SHIFT / CTRL** — throttle up / down (PageUp / PageDown too)
+- **SPACE / X / right mouse** — open the water gates
+- **C** — chase / cockpit / orbit camera
+- **P** — pause · **R** — restart sortie · **T** — title · **M** — sound
+- **1 / 2 / 3 + ENTER** — pick a mission on the title screen
+
+## Run it
+
+```
+node serve.ts          # http://localhost:8080
+node main.ts           # build the make.fun dossier into /output
+MAKEFUN_OUTPUT_DIR=out-test node main.ts   # ...or a local folder
+```
+
+No dependencies, no network, no assets: terrain, aircraft, villages, fire,
+water and sound (procedural WebAudio: engines, splash, steam, alarm) are all
+generated in code. Source is split one job per file under `game/src/`:
+`config`, `world` (island), `aircraft` (flight model + polygon model),
+`fires` (wildfire + particles), `render` (software 3D), `hud` (instruments,
+cockpit, screens), `input`, `audio`, `missions`, `shots`, `main`.
+
+Screenshots are real renders of this code, staged deterministically with
+`?shot=flight|cockpit|title|landing` (see `shots.json`).
+
+MIT licensed.
