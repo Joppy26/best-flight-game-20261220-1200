@@ -58,13 +58,17 @@ export function missionById(id) {
   return MISSIONS.find((m) => m.id === id) || MISSIONS[0];
 }
 
-// End-of-sortie grade from time, hull and water discipline.
+// End-of-sortie grade from time, hull, water discipline and the combo
+// layer: chained drops, one-skim full scoops and low-drop risk all pay
+// into the same number, so flying bravely is worth real points.
 export function gradeSortie(state) {
   const timeBonus = Math.max(0, state.mission.timeLimit - state.elapsed);
+  const comboScore = state.combo ? state.combo.score : 0;
+  const bestChain = state.combo ? state.combo.bestChain : 0;
   const score = Math.round(
     state.firesOut * 1000 + timeBonus * 4 + state.hull * 6
-    + state.fuel * 2 - state.dropsWasted * 120,
+    + state.fuel * 2 - state.dropsWasted * 120 + comboScore,
   );
-  const grade = score > 5200 ? 'S' : score > 4200 ? 'A' : score > 3200 ? 'B' : score > 2200 ? 'C' : 'D';
-  return { score, grade };
+  const grade = score > 7600 ? 'S' : score > 5600 ? 'A' : score > 4200 ? 'B' : score > 2800 ? 'C' : 'D';
+  return { score, grade, comboScore, bestChain };
 }

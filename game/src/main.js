@@ -41,12 +41,66 @@ const state = {
   firesOut: 0,
   dropsWasted: 0,
   dropSession: null,
+  // The scoring layer clones do not have: chained dousing drops inside a
+  // shrinking window, a one-skim full scoop that doubles the next drop,
+  // and a low-drop risk bonus paid for flying through the heat column.
+  combo: freshCombo(),
   endReason: '',
   result: null,
   compactEnd: false,
   shotMode: false,
   announced: '',
 };
+
+function freshCombo() {
+  return {
+    chain: 0,          // consecutive dousing drops inside the window
+    timer: 0,          // seconds left before the chain cools off
+    bestChain: 0,
+    score: 0,          // combo points, folded into the sortie grade
+    scoopGain: 0,      // tank percent gained in the current single skim
+    fullScoopArmed: false, // one-skim full tank: next drop pays double
+    popups: [],        // {text, sub, color, born, ttl}
+  };
+}
+
+function pushPopup(text, sub, color = '#ffd94d') {
+  state.combo.popups.push({ text, sub, color, born: state.time, ttl: 2.8 });
+  if (state.combo.popups.length > 3) state.combo.popups.shift();
+}
+
+// Judge one finished drop: hit extends the chain and pays out with every
+// bonus the pilot stacked; a miss breaks the chain on the spot.
+function settleDrop(session) {
+  const c = state.combo;
+  if (session.doused < 0.004) {
+    state.dropsWasted++;
+    if (c.chain > 0) pushPopup('CHAIN LOST', 'that drop missed — aim upwind', '#ff8a6a');
+    c.chain = 0;
+    c.timer = 0;
+    c.fullScoopArmed = false;
+    setBanner('That drop missed — aim upwind of the flames', 3.5);
+    return;
+  }
+  c.chain = c.timer > 0 ? c.chain + 1 : 1;
+  c.timer = 18;
+  c.bestChain = Math.max(c.bestChain, c.chain);
+  const mult = Math.min(5, c.chain);
+  const tags = [];
+  let factor = mult;
+  if (c.fullScoopArmed) { factor *= 2; tags.push('FULL SCOOP x2'); }
+  // Low drop: gates opened under 115 m, inside the heat, for +50%.
+  if (session.startAlt < 115) { factor *= 1.5; tags.push('LOW DROP +50%'); }
+  if (session.doused >= 0.12) tags.push('DIRECT HIT');
+  const base = 240 + Math.min(760, session.doused * 2600) + session.used * 3;
+  const points = Math.round(base * factor);
+  c.score += points;
+  c.fullScoopArmed = false;
+  pushPopup(`+${points.toLocaleString('en-US')}  DROP CHAIN x${mult}`,
+    tags.length ? tags.join(' · ') : 'chain again within 18s to raise the multiplier');
+  sound.blip(620 + mult * 90, 0.25, 'triangle', 0.12);
+  setBanner(`Direct hit — fire down to ${state.field.percentLeft}% · chain x${mult}`, 3.5);
+}
 
 let W = 1280, H = 720;
 function resize() {
@@ -87,6 +141,7 @@ function startMission(id) {
   state.firesOut = 0;
   state.dropsWasted = 0;
   state.dropSession = null;
+  state.combo = freshCombo();
   state.result = null;
   state.compactEnd = false;
   state.endReason = '';
@@ -208,6 +263,19 @@ function update(dt) {
   const controls = input.poll();
   let noiseLevel = 0, noiseFreq = 900;
 
+  // Chain window cools in real time; popups age out on the same clock.
+  const combo = state.combo;
+  if (combo.timer > 0) {
+    combo.timer -= dt;
+    if (combo.timer <= 0 && combo.chain > 0) {
+      combo.chain = 0;
+      pushPopup('CHAIN COOLED', 'douse again to restart the multiplier', '#bfe3ff');
+    }
+  }
+  combo.popups = combo.popups.filter((p) => state.time - p.born < p.ttl);
+  const tankBefore = plane.tank;
+  const scoopingBefore = plane.scooping;
+
   stepPlane(plane, controls, dt, state.wind, {
     onScoop: (d) => {
       state.field.emitScoopSpray(plane, d);
@@ -217,8 +285,11 @@ function update(dt) {
     onDrop: (d) => {
       state.field.emitDrop(plane, d);
       noiseLevel = 0.18; noiseFreq = 1500;
-      if (!state.dropSession) state.dropSession = { used: 0, doused: 0 };
+      if (!state.dropSession) {
+        state.dropSession = { used: 0, doused: 0, startAlt: plane.y, wait: 0 };
+      }
       state.dropSession.used += d;
+      state.dropSession.wait = 0;
     },
     onLand: () => {
       if (onRunway(plane) && plane.speed < 30) {
@@ -238,19 +309,35 @@ function update(dt) {
   });
   if (state.phase !== 'fly') return;
 
+  // One-skim scoop tracking: fill from near-empty to full without leaving
+  // the water and the next drop pays double. Climb away early, no bonus.
+  if (plane.scooping) {
+    combo.scoopGain += Math.max(0, plane.tank - tankBefore);
+  } else if (scoopingBefore) {
+    if (plane.tank >= 97 && combo.scoopGain >= 55 && !combo.fullScoopArmed) {
+      combo.fullScoopArmed = true;
+      pushPopup('FULL SCOOP ARMED x2', 'one skim, full tank — next drop pays double', '#4dd2ff');
+      setBanner('FULL SCOOP — next drop pays double, do not waste it', 3.5);
+      sound.blip(880, 0.3, 'triangle', 0.12);
+    } else if (combo.scoopGain >= 30) {
+      pushPopup(`SCOOP +${Math.round(combo.scoopGain)}%`, 'stay on the water to full for the x2 bonus', '#8fe3ff');
+    }
+    combo.scoopGain = 0;
+  }
+
   const { danger, doused } = state.field.update(dt, state.wind, state.time);
   state.villageDanger = danger;
   if (state.dropSession) {
     state.dropSession.doused += doused;
+    // Wait for the arc to land before judging: water released at altitude
+    // needs ~2 s to reach the flames, so an instant verdict called every
+    // high drop a miss.
     if (!plane.dropping && state.dropSession.used > 0.35) {
-      if (state.dropSession.doused < 0.004) {
-        state.dropsWasted++;
-        setBanner('That drop missed — aim upwind of the flames', 3.5);
-      } else {
-        sound.blip(740, 0.25, 'triangle', 0.12);
-        setBanner(`Direct hit — fire down to ${state.field.percentLeft}%`, 3.5);
+      state.dropSession.wait += dt;
+      if (state.dropSession.wait >= 2.1) {
+        settleDrop(state.dropSession);
+        state.dropSession = null;
       }
-      state.dropSession = null;
     }
   }
 

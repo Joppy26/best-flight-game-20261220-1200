@@ -178,7 +178,7 @@ export class FireField {
   }
 
   // Pre-seed a staged screenshot: smoke column, spray wake, water arc, steam.
-  seedShotParticles(plane, wind) {
+  seedShotParticles(plane, wind, mode = 'drop') {
     for (const f of this.fires) {
       for (let i = 0; i < 24; i++) {
         const t = i / 24;
@@ -202,7 +202,22 @@ export class FireField {
         });
       }
     }
-    if (plane) {
+    if (plane && mode === 'scoop') {
+      // A long white rooster tail: the skim has been running for seconds,
+      // which is exactly what the one-skim full-scoop bonus rewards.
+      for (let i = 0; i < 150; i++) {
+        const back = 6 + this.rng() * 30;
+        const side = (this.rng() < 0.5 ? -1 : 1) * (5 + this.rng() * 11);
+        this.particles.push({
+          kind: 'spray',
+          x: plane.x - Math.sin(plane.heading) * back + Math.cos(plane.heading) * side,
+          y: plane.y - 4 + Math.sin((back / 40) * Math.PI) * 9 + this.rng() * 8,
+          z: plane.z + Math.cos(plane.heading) * back + Math.sin(plane.heading) * side,
+          vx: 0, vy: 0, vz: 0, life: this.rng() * 0.4, maxLife: 1.4,
+          size: 5 + this.rng() * 11, shade: this.rng(),
+        });
+      }
+    } else if (plane) {
       // Water arc ahead-below the gates, already falling toward the fire.
       for (let i = 0; i < 110; i++) {
         const t = i / 110;

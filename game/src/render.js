@@ -576,6 +576,40 @@ function drawMarkers(ctx, state, camera) {
       ctx.fillText('SCOOP HERE', pt.x, pt.y - r - 9);
     }
   }
+  // Gust ribbon: where water released now would actually land, wind drift
+  // included. The cyan ring walks sideways in a gust, so aiming upwind is
+  // a skill the player can see, not a guess.
+  if (state.phase === 'fly' && p.tank > 4 && !p.landed && !p.scooping) {
+    const ground = terrainHeight(p.x, p.z);
+    const fall = Math.sqrt(2 * Math.max(12, p.y - ground) / 26);
+    const lx = p.x + Math.sin(p.heading) * p.speed * 0.92 * fall
+      + 0.5 * Math.sin(state.wind.dir) * state.wind.speed * 0.55 * fall * fall;
+    const lz = p.z - Math.cos(p.heading) * p.speed * 0.92 * fall
+      - 0.5 * Math.cos(state.wind.dir) * state.wind.speed * 0.55 * fall * fall;
+    const pt = project(camera, lx, terrainHeight(lx, lz) + 6, lz);
+    if (pt) {
+      const r = clamp(34 * pt.scale, 13, 44);
+      ctx.strokeStyle = '#19c2ff';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([9, 7]);
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(pt.x - r * 0.55, pt.y); ctx.lineTo(pt.x + r * 0.55, pt.y);
+      ctx.moveTo(pt.x, pt.y - r * 0.55); ctx.lineTo(pt.x, pt.y + r * 0.55);
+      ctx.stroke();
+      // A short pole lifts the ring's label clear of the bottom panels.
+      ctx.setLineDash([5, 6]);
+      ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(pt.x, pt.y - r - 34); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '800 16px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = 'rgba(0,70,110,0.9)'; ctx.lineWidth = 4;
+      ctx.strokeText('DROP LANDS HERE', pt.x, pt.y - r - 46);
+      ctx.fillText('DROP LANDS HERE', pt.x, pt.y - r - 46);
+    }
+  }
   // Village name plates help the defence mission read at a glance.
   ctx.font = '700 15px system-ui, sans-serif';
   ctx.textAlign = 'center';
