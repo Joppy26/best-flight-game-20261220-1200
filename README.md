@@ -1,7 +1,14 @@
-# Emberline Waterbomber
+# Emberline Waterbomber — Drop Chain x5, one-skim Full Scoop, gust-ribbon aiming
+
+[![make.fun · best-flight-game-20261220-1200](https://make.fun/badge/best-flight-game-20261220-1200.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261220-1200/Joppy26/best-flight-game-20261220-1200/rank.svg)](https://make.fun/bounty/best-flight-game-20261220-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261220-1200/Joppy26/best-flight-game-20261220-1200/reward.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+
+Built for the [make.fun best flight game bounty](https://make.fun/bounty/best-flight-game-20261220-1200).
 
 A complete flight game about the one job no ring-runner does: **scoop water
-from the lake, climb, and bomb wildfires before they reach the villages.**
+from the lake, climb, and bomb wildfires before they reach the villages** —
+and chain the douses together before the multiplier cools.
 
 You pilot a bright yellow-red twin-prop waterbomber over a volcanic island
 archipelago at golden hour — crater volcano, pine hills, a scoop lake, three
@@ -27,6 +34,27 @@ The loop is the game, and it is all on the HUD:
 Stall too slow and the nose drops. Overspeed and the airframe shakes.
 Terrain, hard ditchings and heat damage all end the sortie.
 
+## Scoring: the Drop Chain
+
+Every dousing drop pays points on screen, and the bonuses stack:
+
+- **Drop Chain x1–x5** — douse again within 18 seconds and the multiplier
+  climbs one step per chained drop (x5 cap). The orange window bar on the
+  DROP CHAIN panel is the clock: let it empty, or miss a drop entirely,
+  and the chain breaks. Popups show the exact payout and every bonus in it.
+- **One-skim Full Scoop x2** — fill the tank from near-empty to full in a
+  single uninterrupted skim (the tank gauge counts your one-skim gain) and
+  the next drop pays double. Climb away early and there is no bonus.
+- **Low Drop +50%** — open the gates under 115 m, inside the heat column
+  that cooks your hull, and the drop pays half again.
+- **Gust Ribbon** — a dashed cyan ring on the ground marks where water
+  released right now would land, wind drift included, and the panel reads
+  out the drift in metres. In a gust the ring walks sideways: aim upwind
+  of the flames or watch the chain die.
+
+Combo points fold straight into the sortie grade, so a brave chained run
+outscores a safe one. Best chain and combo total print on the debrief.
+
 ## Missions
 
 1. **Lake Fires** (golden hour) — two brush fires north of the lake,
@@ -37,7 +65,7 @@ Terrain, hard ditchings and heat damage all end the sortie.
    runway lights behind you, firelight ahead.
 
 Win by dousing every fire and landing on the runway. Grade S–D from time,
-hull, fuel and wasted drops.
+hull, fuel, wasted drops and combo points.
 
 ## Controls
 
@@ -64,12 +92,7 @@ generated in code. Source is split one job per file under `game/src/`:
 cockpit, screens), `input`, `audio`, `missions`, `shots`, `main`.
 
 Screenshots are real renders of this code, staged deterministically with
-`?shot=flight|cockpit|title|landing` (see `shots.json`).
+`?shot=flight|scoop|title|landing` (see `shots.json`): cover is the
+drop-chain moment, then the one-skim scoop, the title, and the won landing.
 
 MIT licensed.
-
-[![make.fun · best-flight-game-20261220-1200](https://make.fun/badge/best-flight-game-20261220-1200.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
-[![rank](https://make.fun/badge/best-flight-game-20261220-1200/Joppy26/best-flight-game-20261220-1200/rank.svg)](https://make.fun/bounty/best-flight-game-20261220-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
-[![reward](https://make.fun/badge/best-flight-game-20261220-1200/Joppy26/best-flight-game-20261220-1200/reward.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
-
-Built for the [make.fun best flight game bounty](https://make.fun/bounty/best-flight-game-20261220-1200).
